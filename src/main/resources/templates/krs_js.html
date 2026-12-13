@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="refresh" content="60">
-    <link rel="icon" type="image/x-icon" href="/public/files/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
     <title>Курси Валют</title>
     <style>
@@ -89,7 +89,7 @@
                 if (isNaN(tv) || tv === null) tv = 0;
                 tv = Math.trunc(tv);
 
-                const urlPriemProd = `http://VM-8x-01:8080/api/v1/publickrs/priemprod/${tv}`;
+                const urlPriemProd = `/api/v1/publickrs/priemprod/${tv}`;
                 let list = await fetchJSONAsync(urlPriemProd);
 
                 list.forEach((value) => {

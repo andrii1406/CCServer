@@ -18,12 +18,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class AuthTokenFilter extends OncePerRequestFilter {
 
-    private JwtUtils jwtUtils;
+    private final JwtUtils jwtUtils;
 
-    private ServiceUser userDetailsService;
+    private final ServiceUser userDetailsService;
 
 
-    public AuthTokenFilter () {}
+    //private JwtUtils jwtUtils;
+    //private ServiceUser userDetailsService;
+    //public AuthTokenFilter () {}
 
     @Autowired
     public AuthTokenFilter(JwtUtils jwtUtils, ServiceUser userDetailsService) {
@@ -46,7 +48,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         } catch (Exception e) {
-            System.err.println("AuthTokenFilter.doFilterInternal: "+e.getMessage());
+            SecurityContextHolder.clearContext();
+            System.err.println("AuthTokenFilter.doFilterInternal: " + e.getMessage());
         }
         filterChain.doFilter(request, response);
     }

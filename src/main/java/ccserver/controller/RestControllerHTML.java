@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 @RestController
-@RequestMapping("/")
+@RequestMapping("/api/v1")
 @CrossOrigin(origins = "*", maxAge = 3600)
 public class RestControllerHTML {
 
@@ -36,7 +36,7 @@ public class RestControllerHTML {
     }
 
     //Эндпоинт для скачивания картинок
-    @GetMapping(value = "public/files/{fileName}")
+    @GetMapping(value = "/public/files/{fileName}")
     public ResponseEntity<?> getImageAsResponseEntity(@PathVariable(name = "fileName") String fn) throws IOException {
         byte[] media = null;
         HttpHeaders headers = new HttpHeaders();
@@ -59,7 +59,7 @@ public class RestControllerHTML {
     }
 
     //Публичные валютные курсы - загрузка данных осуществляется в коде JavaScript
-    @GetMapping(value = "public")
+    @GetMapping(value = {"public", "public/"})
     public ModelAndView public_kurses_js() {
         return new ModelAndView("krs_js");
     }

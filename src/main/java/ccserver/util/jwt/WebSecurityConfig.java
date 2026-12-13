@@ -10,12 +10,14 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 @EnableWebSecurity
@@ -61,29 +63,61 @@ public class WebSecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors().and().csrf().disable()
-                //.cors(AbstractHttpConfigurer::disable)
-                //.csrf(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults())
+                .csrf(AbstractHttpConfigurer::disable)
+
                 .authenticationProvider(authenticationProvider())
-                .exceptionHandling(eh -> eh.authenticationEntryPoint(unauthorizedHandler))
-                .addFilterBefore(authTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests( requests -> requests
-                        .requestMatchers("/").permitAll()
-                        .requestMatchers("/public/**").permitAll()
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/api/v1/test/**").permitAll()
-                        .requestMatchers("/api/v1/publickrs/**").permitAll()
-                        .anyRequest().authenticated()
+
+                .exceptionHandling(eh ->
+                        eh.authenticationEntryPoint(unauthorizedHandler)
                 )
-        ;
+
+                .sessionManagement(sm ->
+                        sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
+                .addFilterBefore(
+                        authTokenFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                )
+
+                .authorizeHttpRequests(requests -> requests
+
+                        // Allow internal error dispatches to be handled without additional authentication.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
+                        // Swagger
+                        .requestMatchers(
+                                "/api/v1/api-docs",
+                                "/api/v1/api-docs/**",
+                                "/api/v1/swagger-ui.html",
+                                "/api/v1/swagger-ui/**"
+                        ).permitAll()
+
+                        // Public endpoints
+                        .requestMatchers(
+                                "/api/v1",
+                                "/api/v1/",
+                                "/api/v1/auth/**",
+                                "/api/v1/test/**",
+                                "/api/v1/publickrs/**",
+                                "/api/v1/public",
+                                "/api/v1/public/**"
+                        ).permitAll()
+
+                        // Static resources
+                        .requestMatchers(
+                                "/images/**",
+                                "/js/**",
+                                "/webjars/**",
+                                "/favicon.ico"
+                        ).permitAll()
+
+                        // All other endpoints require authentication
+                        .anyRequest().authenticated()
+                );
 
         return http.build();
-    }
-
-    @Bean
-    public WebSecurityCustomizer webSecurityCustomizer() {
-        return (web) -> web.ignoring().requestMatchers("/images/**", "/js/**", "/webjars/**", "/**ico");
     }
 
 }
