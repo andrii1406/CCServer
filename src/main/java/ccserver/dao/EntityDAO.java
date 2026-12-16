@@ -8,8 +8,12 @@ import org.hibernate.Transaction;
 import jakarta.persistence.RollbackException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EntityDAO<E extends IEntity<E>> {
+
+    private static final Logger logger = LoggerFactory.getLogger(EntityDAO.class);
 
     private Class<E> entityClass;
 
@@ -38,7 +42,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.rollback();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error creating entities", e);
             throw(e);
         }
 
@@ -68,7 +72,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.rollback();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error reading all entities", e);
             throw(e);
         }
 
@@ -82,7 +86,7 @@ public class EntityDAO<E extends IEntity<E>> {
         Transaction transaction = session.beginTransaction();
 
         try {
-            entity = session.get(entityClass, id);
+            entity = session.find(entityClass, id);
             transaction.commit();
             session.close();
 
@@ -96,7 +100,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.commit();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error reading entity by ID", e);
             throw(e);
         }
 
@@ -126,7 +130,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.rollback();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error reading entities by NP and date", e);
             throw (e);
         }
 
@@ -141,7 +145,7 @@ public class EntityDAO<E extends IEntity<E>> {
 
         try {
             Long id = entityNew.get_ID();
-            entity = session.get(entityClass, id);
+            entity = session.find(entityClass, id);
 
             if (entity == null) {
                 entity = entityClass.getDeclaredConstructor().newInstance();
@@ -159,7 +163,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.rollback();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error updating entity", e);
             throw(e);
         }
 
@@ -173,7 +177,7 @@ public class EntityDAO<E extends IEntity<E>> {
 
         try {
             Long id = entity.get_ID();
-            entity = session.get(entityClass, id);
+            entity = session.find(entityClass, id);
 
             if (entity == null) {
                 entity = entityClass.getDeclaredConstructor().newInstance();
@@ -192,7 +196,7 @@ public class EntityDAO<E extends IEntity<E>> {
                 transaction.rollback();
                 session.close();
             }
-            e.printStackTrace();
+            logger.error("Error deleting entity", e);
             throw(e);
         }
 
