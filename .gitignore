@@ -31,7 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
-.mvn/
 OP.sqlite
 
 /out/
